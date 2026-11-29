@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Serve the explicitly requested Vercel-portable store photos from `public/images`; normalize historical image URLs through `imagePath` so saved baskets, receipts and database rows remain compatible.
+- Public catalogue reads live in `catalog.functions.ts`; detail pages and public lists use bounded reads through the publishable client so private access is not expanded.
+- Favourites persist product IDs on the current device and fetch current products; reorder merges current prices and stock rather than trusting historical receipts.
+- Item instructions are combined with the delivery note at checkout within its existing length limit, preserving the current order schema and payment flow.
+- Only render factual catalogue/store data; do not invent deal expiry dates, freshness times, storage instructions or exact map coordinates.

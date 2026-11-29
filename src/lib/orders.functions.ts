@@ -97,7 +97,7 @@ export const getOrdersByRefs = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: orders, error } = await supabaseAdmin
       .from("orders")
-      .select("*, order_items(title,unit,image_url,unit_price,quantity,line_total)")
+      .select("*, order_items(product_id,title,unit,image_url,unit_price,quantity,line_total)")
       .in("order_ref", data.refs)
       .order("created_at", { ascending: false });
     if (error) throw new Error("Could not load your orders");

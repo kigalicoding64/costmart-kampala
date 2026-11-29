@@ -17,4 +17,4 @@ export function publicClient() {
 }
 
 export const PRODUCT_COLUMNS =
-  "id,title,slug,category,unit,price_ugx,compare_at_price_ugx,stock,images,is_featured,rating_avg";
+  "id,title,slug,description,category,unit,price_ugx,compare_at_price_ugx,stock,images,is_featured,rating_avg";

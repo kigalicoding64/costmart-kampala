@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/hooks/use-cart";
+import { FavouritesProvider } from "@/hooks/use-favourites";
 import { SiteHeader } from "@/components/shop/SiteHeader";
 import { SiteFooter } from "@/components/shop/SiteFooter";
 import { CartDrawer } from "@/components/shop/CartDrawer";
@@ -132,6 +133,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <CartProvider>
+        <FavouritesProvider>
         <div className="flex min-h-screen flex-col bg-background font-sans text-foreground">
           <SiteHeader />
           <main className="flex-1">
@@ -142,6 +144,7 @@ function RootComponent() {
         <CartDrawer />
         <MobileDock />
         <Toaster position="top-center" />
+        </FavouritesProvider>
       </CartProvider>
     </QueryClientProvider>
   );

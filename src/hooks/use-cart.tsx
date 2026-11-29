@@ -9,6 +9,7 @@ export type CartLine = {
   price: number;
   stock: number;
   quantity: number;
+  instruction?: string;
 };
 
 type CartCtx = {
@@ -19,6 +20,8 @@ type CartCtx = {
   setOpen: (o: boolean) => void;
   add: (p: Product) => void;
   setQty: (productId: string, qty: number) => void;
+  setInstruction: (productId: string, note: string) => void;
+  addProducts: (items: { product: Product; quantity: number }[]) => void;
   qtyOf: (productId: string) => number;
   clear: () => void;
 };
@@ -45,6 +48,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [lines, loaded]);
 
   const add = useCallback((p: Product) => {
+    if (p.stock <= 0) return;
     setLines((prev) => {
       const ex = prev.find((l) => l.productId === p.id);
       if (ex) return prev.map((l) => (l.productId === p.id ? { ...l, quantity: Math.min(l.quantity + 1, p.stock) } : l));
@@ -52,6 +56,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ...prev,
         { productId: p.id, title: p.title, unit: p.unit, image: p.images[0], price: p.price_ugx, stock: p.stock, quantity: 1 },
       ];
+    });
+  }, []);
+
+  const setInstruction = useCallback((productId: string, instruction: string) => {
+    setLines((prev) => prev.map((l) => l.productId === productId ? { ...l, instruction } : l));
+  }, []);
+
+  const addProducts = useCallback((items: { product: Product; quantity: number }[]) => {
+    setLines((prev) => {
+      const next = [...prev];
+      for (const { product: p, quantity } of items) {
+        if (p.stock <= 0 || quantity <= 0) continue;
+        const index = next.findIndex((l) => l.productId === p.id);
+        const line: CartLine = { productId: p.id, title: p.title, unit: p.unit, image: p.images[0], price: p.price_ugx, stock: p.stock, quantity: Math.min(quantity, p.stock) };
+        if (index >= 0) next[index] = { ...next[index], ...line };
+        else next.push(line);
+      }
+      return next;
     });
   }, []);
 
@@ -72,10 +94,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setOpen,
       add,
       setQty,
+      setInstruction,
+      addProducts,
       qtyOf: (id) => lines.find((l) => l.productId === id)?.quantity ?? 0,
       clear: () => setLines([]),
     }),
-    [lines, open, add, setQty],
+    [lines, open, add, setQty, setInstruction, addProducts],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

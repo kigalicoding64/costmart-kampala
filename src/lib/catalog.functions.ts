@@ -7,6 +7,7 @@ export type Product = {
   id: string;
   title: string;
   slug: string;
+  description: string;
   category: string;
   unit: string;
   price_ugx: number;
@@ -51,7 +52,7 @@ export const getCategoryProducts = createServerFn({ method: "GET" })
     if (data.sort === "price-asc") q = q.order("price_ugx", { ascending: true });
     else if (data.sort === "price-desc") q = q.order("price_ugx", { ascending: false });
     else q = q.order("is_featured", { ascending: false }).order("title");
-    const { data: prods, error } = await q;
+    const { data: prods, error } = await q.limit(500);
     if (error) throw new Error("Could not load products");
     return { category: cat as Category, products: (prods ?? []) as unknown as Product[] };
   });
@@ -60,10 +61,37 @@ export const searchProducts = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ q: z.string().max(80), category: z.string().max(50) }).parse(d))
   .handler(async ({ data }) => {
     const term = data.q.trim().replace(/[%,()]/g, " ");
-    let q = publicClient().from("products").select(PRODUCT_COLUMNS).order("is_featured", { ascending: false }).limit(60);
+    let q = publicClient().from("products").select(PRODUCT_COLUMNS).order("is_featured", { ascending: false }).order("title").limit(500);
     if (term) q = q.or(`title.ilike.%${term}%,unit.ilike.%${term}%,description.ilike.%${term}%`);
     if (data.category && data.category !== "all") q = q.eq("category", data.category);
     const { data: prods, error } = await q;
-    if (error) return [] as Product[];
+    if (error) throw new Error("Could not search products. Please try again.");
     return (prods ?? []) as unknown as Product[];
   });
+
+export const getProduct = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ slug: z.string().min(1).max(160) }).parse(d))
+  .handler(async ({ data }) => {
+    const sb = publicClient();
+    const { data: product, error } = await sb.from("products").select(PRODUCT_COLUMNS).eq("slug", data.slug).maybeSingle();
+    if (error) throw new Error("Could not load this product");
+    if (!product) throw notFound();
+    const { data: related, error: relatedError } = await sb.from("products").select(PRODUCT_COLUMNS).eq("category", product.category).neq("id", product.id).order("is_featured", { ascending: false }).order("title").limit(10);
+    if (relatedError) throw new Error("Could not load related products");
+    return { product: product as unknown as Product, related: (related ?? []) as unknown as Product[] };
+  });
+
+export const getProductsByIds = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ ids: z.array(z.string().uuid()).max(300) }).parse(d))
+  .handler(async ({ data }) => {
+    if (!data.ids.length) return [] as Product[];
+    const { data: products, error } = await publicClient().from("products").select(PRODUCT_COLUMNS).in("id", data.ids).order("title").limit(300);
+    if (error) throw new Error("Could not load products");
+    return (products ?? []) as unknown as Product[];
+  });
+
+export const getDeals = createServerFn({ method: "GET" }).handler(async () => {
+  const { data, error } = await publicClient().from("products").select(PRODUCT_COLUMNS).not("compare_at_price_ugx", "is", null).order("is_featured", { ascending: false }).order("title").limit(500);
+  if (error) throw new Error("Could not load offers");
+  return (data ?? []) as unknown as Product[];
+});

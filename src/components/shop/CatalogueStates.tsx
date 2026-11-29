@@ -1,0 +1,10 @@
+import { Link } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+
+export function CatalogueLoading() {
+  return <div aria-label="Loading products" className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-8 md:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <div key={i} className="motion-safe:animate-pulse"><div className="aspect-square rounded-lg bg-secondary" /><div className="mt-3 h-4 w-3/4 rounded bg-secondary" /><div className="mt-2 h-4 w-1/2 rounded bg-secondary" /></div>)}</div>;
+}
+
+export function CatalogueError({ reset }: { reset: () => void }) {
+  return <div className="px-4 py-16 text-center"><h1 className="text-xl font-bold">Products couldn't load</h1><div className="mt-5 flex justify-center gap-3"><Button onClick={reset}>Try again</Button><Button asChild variant="outline"><Link to="/">Back to shop</Link></Button></div></div>;
+}

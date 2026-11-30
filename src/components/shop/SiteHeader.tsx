@@ -1,9 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { ShopImage } from "@/components/shop/ShopImage";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown, Heart, LayoutGrid, MapPin, MessageCircle, Phone, Search, ShoppingCart, User, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import logo from "@/assets/costmart-logo.png.asset.json";
 import { useCart } from "@/hooks/use-cart";
 import { searchProducts } from "@/lib/catalog.functions";
 import { DEPARTMENTS } from "@/lib/departments";
@@ -44,7 +44,7 @@ function MainHeader() {
     <div className="border-b border-border bg-background">
       <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 md:gap-6">
         <Link to="/" className="shrink-0" aria-label="CostMart Supermarket home">
-          <img src={logo.url} alt="CostMart Supermarket" width={180} height={45} className="h-9 w-auto md:h-12" />
+          <img src="/images/costmart-logo.png" alt="CostMart Supermarket" width={180} height={45} className="h-9 w-auto md:h-12" />
         </Link>
         <div className="hidden md:block">
           <HeaderSearch />
@@ -152,7 +152,7 @@ export function HeaderSearch({ autoFocus = false }: { autoFocus?: boolean }) {
                 onClick={() => setFocused(false)}
                 className="flex items-center gap-3 rounded-lg p-2 hover:bg-secondary"
               >
-                <img src={p.images[0]} alt="" width={40} height={40} className="h-10 w-10 rounded-md object-cover" />
+                <ShopImage src={p.images[0]} alt="" width={40} height={40} className="h-10 w-10 rounded-md object-cover" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{p.title}</span>
                   <span className="block text-xs text-muted-foreground">{p.unit}</span>

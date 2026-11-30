@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ShopImage } from "@/components/shop/ShopImage";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { BadgePercent, ChevronRight, Leaf, Store, Truck } from "lucide-react";
-import hero from "@/assets/products/hero.webp.asset.json";
 import { getHome } from "@/lib/catalog.functions";
 import { ProductRail } from "@/components/shop/ProductRail";
 import { STORE } from "@/lib/store";
@@ -37,7 +37,7 @@ function Home() {
       <section className="mx-auto max-w-7xl px-4 pt-4 md:pt-6">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <div className="relative overflow-hidden rounded-3xl bg-foreground">
-            <img src={hero.url} alt="Fresh bread, produce and groceries at CostMart" fetchPriority="high" width={1400} height={788} className="absolute inset-0 h-full w-full object-cover opacity-80" />
+            <img src="/images/hero.webp" alt="Fresh bread, produce and groceries at CostMart" fetchPriority="high" width={1400} height={788} className="absolute inset-0 h-full w-full object-cover opacity-80" />
             <div className="absolute inset-0 bg-linear-to-r from-foreground/90 via-foreground/50 to-transparent" />
             <div className="relative flex min-h-[300px] max-w-md flex-col justify-center gap-4 p-6 text-background md:min-h-[400px] md:p-10">
               <span className="w-fit rounded-full bg-brand-red px-3 py-1 text-xs font-bold uppercase tracking-wide">Warm from our oven</span>
@@ -74,7 +74,7 @@ function Home() {
           {data.categories.map((c) => (
             <Link key={c.slug} to="/category/$slug" params={{ slug: c.slug }} className="group overflow-hidden rounded-2xl border border-border bg-card text-center shadow-card transition hover:-translate-y-0.5 hover:shadow-lift">
               <div className="aspect-square overflow-hidden bg-muted">
-                <img src={c.image_url ?? ""} alt="" loading="lazy" width={200} height={200} className="h-full w-full object-cover transition group-hover:scale-105" />
+                <ShopImage src={c.image_url ?? undefined} alt="" loading="lazy" width={200} height={200} className="h-full w-full object-cover transition group-hover:scale-105" />
               </div>
               <p className="px-2 py-2 text-xs font-semibold leading-tight md:text-sm">{c.name}</p>
             </Link>
@@ -92,7 +92,7 @@ function Home() {
 function PromoTile({ slug, label, sub, img, tone }: { slug: string; label: string; sub: string; img: string | null | undefined; tone: string }) {
   return (
     <Link to="/category/$slug" params={{ slug }} className={`group relative flex min-h-[140px] items-end overflow-hidden rounded-3xl ${tone} p-4`}>
-      {img && <img src={img} alt="" width={300} height={300} className="absolute -right-4 -top-2 h-1/2 w-auto sm:h-[85%] rounded-2xl object-cover opacity-90 transition group-hover:scale-105" />}
+      {img && <ShopImage src={img} alt="" width={300} height={300} className="absolute -right-4 -top-2 h-1/2 w-auto sm:h-[85%] rounded-2xl object-cover opacity-90 transition group-hover:scale-105" />}
       <div className="relative">
         <p className="text-xs font-bold text-brand-red">{sub}</p>
         <p className="max-w-[60%] text-base font-extrabold leading-tight">{label}</p>

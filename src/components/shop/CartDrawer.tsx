@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ShopImage } from "@/components/shop/ShopImage";
 import { Minus, Plus, ShoppingBasket, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/hooks/use-cart";
 import { FREE_DELIVERY_THRESHOLD, estimatedDeliveryFee, formatUGX } from "@/lib/store";
@@ -35,7 +36,7 @@ export function CartDrawer() {
             <ul className="flex-1 divide-y divide-border overflow-y-auto">
               {lines.map((l) => (
                 <li key={l.productId} className="grid grid-cols-[64px_minmax(0,1fr)_auto] gap-3 p-4">
-                  <img src={l.image} alt="" width={64} height={64} className="h-16 w-16 rounded-lg bg-muted object-cover" />
+                  <ShopImage src={l.image} alt="" width={64} height={64} className="h-16 w-16 rounded-lg bg-muted object-cover" />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{l.title}</p>
                     <p className="text-xs text-muted-foreground">{l.unit} · {formatUGX(l.price)}</p>

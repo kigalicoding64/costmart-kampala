@@ -1,4 +1,5 @@
 import { CheckCircle2, Circle } from "lucide-react";
+import { ShopImage } from "@/components/shop/ShopImage";
 import { PAYMENT_METHODS, STORE, TIME_SLOTS, formatUGX } from "@/lib/store";
 
 type Item = { title: string; unit: string; image_url: string | null; unit_price: number; quantity: number; line_total: number };
@@ -45,7 +46,7 @@ export function OrderReceipt({ order }: { order: OrderView }) {
       <ul className="mt-4 divide-y divide-border">
         {order.order_items.map((it, i) => (
           <li key={i} className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 py-2 text-sm">
-            <img src={it.image_url ?? ""} alt="" width={40} height={40} className="h-10 w-10 rounded-md object-cover" />
+            <ShopImage src={it.image_url ?? undefined} alt="" width={40} height={40} className="h-10 w-10 rounded-md object-cover" />
             <span className="min-w-0 truncate">{it.quantity} × {it.title} <span className="text-muted-foreground">({it.unit})</span></span>
             <span className="font-semibold">{formatUGX(it.line_total)}</span>
           </li>

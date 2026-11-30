@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ShopImage } from "@/components/shop/ShopImage";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { getCategories } from "@/lib/catalog.functions";
 
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/categories")({
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
           {data.map((c) => (
             <Link key={c.slug} to="/category/$slug" params={{ slug: c.slug }} className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
-              <img src={c.image_url ?? ""} alt="" width={300} height={200} className="aspect-[3/2] w-full object-cover" />
+              <ShopImage src={c.image_url ?? undefined} alt="" width={300} height={200} className="aspect-[3/2] w-full object-cover" />
               <p className="p-3 text-sm font-bold">{c.name}</p>
             </Link>
           ))}

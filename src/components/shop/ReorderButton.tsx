@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/hooks/use-cart";
 import { getProductsByIds } from "@/lib/catalog.functions";
 import { planReorder } from "@/lib/shopping";
+import { CUSTOMER_ERROR_MESSAGE } from "@/lib/customer-errors";
 
 export function ReorderButton({ items }: { items: { product_id: string | null; quantity: number }[] }) {
   const [busy, setBusy] = useState(false);
@@ -22,7 +23,7 @@ export function ReorderButton({ items }: { items: { product_id: string | null; q
       addProducts(result.lines);
       toast.success(result.adjusted ? "Added available items at today's prices; some quantities were adjusted." : "Items added at today's prices.");
       setOpen(true);
-    } catch { toast.error("Couldn't reorder. Please try again."); }
+    } catch { toast.error(CUSTOMER_ERROR_MESSAGE); }
     finally { setBusy(false); }
   };
   return <Button type="button" variant="outline" disabled={busy} onClick={reorder}>{busy ? <Loader2 className="animate-spin" /> : <RotateCcw />}Reorder items</Button>;

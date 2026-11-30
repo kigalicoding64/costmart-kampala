@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { computeTotals, DISTANCE_TIERS } from "./store";
+import { CustomerError } from "./customer-errors";
 
 const orderSchema = z
   .object({
@@ -34,8 +35,8 @@ export const placeOrder = createServerFn({ method: "POST" })
 
     const lines = data.items.map((i) => {
       const p = prods.find((x) => x.id === i.productId);
-      if (!p) throw new Error("An item in your basket is no longer available");
-      if (p.stock < i.quantity) throw new Error(`${p.title} (${p.unit}) has only ${p.stock} left`);
+      if (!p) throw new CustomerError("An item in your basket is no longer available");
+      if (p.stock < i.quantity) throw new CustomerError(`${p.title} (${p.unit}) has only ${p.stock} left`);
       return { p, qty: i.quantity, total: p.price_ugx * i.quantity };
     });
     const subtotal = lines.reduce((s, l) => s + l.total, 0);

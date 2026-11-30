@@ -34,3 +34,5 @@ use the editor.
 - Favourites persist product IDs on the current device and fetch current products; reorder merges current prices and stock rather than trusting historical receipts.
 - Item instructions are combined with the delivery note at checkout within its existing length limit, preserving the current order schema and payment flow.
 - Only render factual catalogue/store data; do not invent deal expiry dates, freshness times, storage instructions or exact map coordinates.
+- Use the shared function error middleware to sanitize unexpected errors before serialization; retain private diagnostics and router control flow without widening permissions.
+- Select bounded related-product candidates from the current and complementary departments, deduplicated by product title so pack variants do not dominate recommendations.

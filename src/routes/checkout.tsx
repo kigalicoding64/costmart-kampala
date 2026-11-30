@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { saveOrderRef, useCart } from "@/hooks/use-cart";
 import { placeOrder } from "@/lib/orders.functions";
+import { CUSTOMER_ERROR_MESSAGE } from "@/lib/customer-errors";
 import {
   DISTANCE_TIERS, PAYMENT_METHODS, STORE, TIME_SLOTS, computeTotals, formatUGX,
   type DistanceTierId, type PaymentMethodId, type TimeSlotId,
@@ -74,7 +75,7 @@ function Checkout() {
       clear();
       navigate({ to: "/order/$ref", params: { ref: orderRef } });
     },
-    onError: (e) => toast.error(e instanceof Error && !e.message.startsWith("[") ? e.message : "Please check your details and try again"),
+    onError: () => toast.error(CUSTOMER_ERROR_MESSAGE),
   });
 
   if (lines.length === 0 && !mutation.isPending && !mutation.isSuccess) {

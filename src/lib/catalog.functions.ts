@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { notFound } from "@tanstack/react-router";
 import { z } from "zod";
 import { publicClient, PRODUCT_COLUMNS } from "./catalog.server";
+import { RELATED_DEPARTMENTS, selectRelatedProducts } from "./related-products";
 
 export type Product = {
   id: string;
@@ -76,9 +77,10 @@ export const getProduct = createServerFn({ method: "GET" })
     const { data: product, error } = await sb.from("products").select(PRODUCT_COLUMNS).eq("slug", data.slug).maybeSingle();
     if (error) throw new Error("Could not load this product");
     if (!product) throw notFound();
-    const { data: related, error: relatedError } = await sb.from("products").select(PRODUCT_COLUMNS).eq("category", product.category).neq("id", product.id).order("is_featured", { ascending: false }).order("title").limit(10);
+    const departments = [product.category, ...(RELATED_DEPARTMENTS[product.category] ?? [])];
+    const { data: related, error: relatedError } = await sb.from("products").select(PRODUCT_COLUMNS).in("category", departments).neq("id", product.id).gt("stock", 0).order("is_featured", { ascending: false }).order("title").limit(200);
     if (relatedError) throw new Error("Could not load related products");
-    return { product: product as unknown as Product, related: (related ?? []) as unknown as Product[] };
+    return { product: product as unknown as Product, related: selectRelatedProducts(product, (related ?? []) as unknown as Product[]) };
   });
 
 export const getProductsByIds = createServerFn({ method: "GET" })

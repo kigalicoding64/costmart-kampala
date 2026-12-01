@@ -4,7 +4,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 import { customerErrorMessage } from "./lib/customer-errors";
 
-const customerErrorMiddleware = createMiddleware().server(async ({ next }) => {
+const customerErrorMiddleware = createMiddleware({ type: "function" }).server(async ({ next }) => {
   try {
     return await next();
   } catch (error) {

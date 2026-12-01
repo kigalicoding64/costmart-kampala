@@ -1,10 +1,15 @@
 # CostMart shopping completion
 
 ## Current request
-- [ ] Replace shared product-type images with matching real photographs where available, using Vercel-compatible files.
-- [ ] Expand related recommendations with varied products instead of repeated pack sizes.
-- [ ] Hide technical errors and provide retry/developer contact guidance; preserve permissions and payments.
-- [ ] Verify the requested changes and commit.
+- [x] Fix the server-function middleware build error before deployment verification.
+- [x] Replace shared product-type images with matching real photographs where available, using Vercel-compatible files (60 product types / 300 variants; source and licence records retained).
+- [x] Expand related recommendations with varied products instead of repeated pack sizes (16 verified on product page).
+- [x] Hide technical errors and provide retry/developer contact guidance; preserve permissions and payments (7 tests passed).
+- [x] Verify the requested changes and commit (desktop/mobile photos, zoom and basket; automatic build OK).
+
+Limitations: photographs represent product types, not verified CostMart packaging/models. Vercel redeployment remains outside this preview verification.
+
+## Earlier shopping completion scope (deferred; not part of this request)
 
 - [ ] Serve existing store and catalogue photos from Vercel-compatible static paths.
 - [ ] Add product details, gallery zoom, related products and WhatsApp sharing.

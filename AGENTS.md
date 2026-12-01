@@ -34,5 +34,6 @@ use the editor.
 - Favourites persist product IDs on the current device and fetch current products; reorder merges current prices and stock rather than trusting historical receipts.
 - Item instructions are combined with the delivery note at checkout within its existing length limit, preserving the current order schema and payment flow.
 - Only render factual catalogue/store data; do not invent deal expiry dates, freshness times, storage instructions or exact map coordinates.
-- Use the shared function error middleware to sanitize unexpected errors before serialization; retain private diagnostics and router control flow without widening permissions.
+- Use shared middleware created with `createMiddleware({ type: "function" })` in `functionMiddleware` to sanitize unexpected errors before serialization; preserve auth, private diagnostics and router control flow because request middleware is not type-compatible here.
+- Keep product photograph source/licence records beside portable photos in `public/images/products/sources.json`; product types share photos only across pack variants because packaging/model accuracy requires owner-supplied photos.
 - Select bounded related-product candidates from the current and complementary departments, deduplicated by product title so pack variants do not dominate recommendations.

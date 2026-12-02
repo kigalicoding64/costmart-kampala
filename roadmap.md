@@ -1,6 +1,11 @@
 # CostMart shopping completion
 
-## Current request
+## Home-page carousel request
+- [x] Replace the oversized hero and side promotions with four swipeable, factual department slides.
+- [x] Add accessible slide controls, paused rotation, reduced-motion support and a compact store-information row.
+- [x] Verify phone, tablet and desktop layouts and shopping links; commit the changes.
+
+## Previous completed request
 - [x] Fix the server-function middleware build error before deployment verification.
 - [x] Replace shared product-type images with matching real photographs where available, using Vercel-compatible files (60 product types / 300 variants; source and licence records retained).
 - [x] Expand related recommendations with varied products instead of repeated pack sizes (16 verified on product page).

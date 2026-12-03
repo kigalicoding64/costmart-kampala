@@ -7,6 +7,9 @@ import { toast } from "sonner";
 import { saveOrderRef, useCart } from "@/hooks/use-cart";
 import { placeOrder } from "@/lib/orders.functions";
 import { CUSTOMER_ERROR_MESSAGE } from "@/lib/customer-errors";
+import { Button } from "@/components/ui/button";
+import { KAMPALA_AREAS, areaTier } from "@/lib/shopping";
+import { deliveryAddress, DELIVERY_ADDRESS_LIMIT } from "@/lib/delivery-address";
 import {
   DISTANCE_TIERS, PAYMENT_METHODS, STORE, TIME_SLOTS, computeTotals, formatUGX,
   type DistanceTierId, type PaymentMethodId, type TimeSlotId,
@@ -53,18 +56,22 @@ function Checkout() {
   const [note, setNote] = useState("");
   const [fulfillment, setFulfillment] = useState<"delivery" | "pickup">("delivery");
   const [address, setAddress] = useState("");
+  const [area, setArea] = useState("");
+  const [landmark, setLandmark] = useState("");
+  const [otherArea, setOtherArea] = useState(false);
   const [tier, setTier] = useState<DistanceTierId>("0-3");
   const [slot, setSlot] = useState<TimeSlotId>("morning");
   const [payment, setPayment] = useState<PaymentMethodId>("mtn");
 
   const totals = computeTotals({ subtotal, fulfillment, tier, slot });
   const fullPhone = `+256${phone.replace(/\D/g, "").replace(/^0/, "")}`;
+  const fullAddress = deliveryAddress(area, address, landmark);
 
   const mutation = useMutation({
     mutationFn: () =>
       place({
         data: {
-          name, phone: fullPhone, email, note, fulfillment, address,
+          name, phone: fullPhone, email, note, fulfillment, address: fulfillment === "delivery" ? fullAddress : "",
           ...(fulfillment === "delivery" ? { tier } : {}),
           slot, payment,
           items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
@@ -95,6 +102,14 @@ function Checkout() {
     }
     if (fulfillment === "delivery" && address.trim().length < 3) {
       toast.error("Please enter your delivery address");
+      return;
+    }
+    if (fulfillment === "delivery" && (!area.trim() || (!otherArea && !areaTier(area)))) {
+      toast.error("Select a listed neighbourhood or choose Other area");
+      return;
+    }
+    if (fulfillment === "delivery" && fullAddress.length > DELIVERY_ADDRESS_LIMIT) {
+      toast.error("Please shorten your address or landmark to fit within 200 characters together");
       return;
     }
     mutation.mutate();
@@ -137,10 +152,39 @@ function Checkout() {
           </div>
           {fulfillment === "delivery" && (
             <div className="mt-4 space-y-3">
-              <label className="block text-sm font-medium">Address, Division / Landmark
-                <input value={address} onChange={(e) => setAddress(e.target.value)} className={`${input} mt-1`} placeholder="e.g. Plot 12, Kololo, near Acacia Mall" />
+              <label className="block text-sm font-medium">Neighbourhood
+                <input required={!otherArea} disabled={otherArea} list="kampala-neighbourhoods" value={otherArea ? "" : area} onChange={(e) => {
+                  const nextArea = e.target.value;
+                  setArea(nextArea);
+                  const nextTier = areaTier(nextArea);
+                  if (nextTier) setTier(nextTier);
+                }} className={`${input} mt-1 disabled:opacity-50`} placeholder="Search your neighbourhood" autoComplete="off" />
+                <datalist id="kampala-neighbourhoods">
+                  {KAMPALA_AREAS.map((a) => <option key={a.name} value={a.name} />)}
+                </datalist>
               </label>
-              <p className="text-sm font-medium">Your area</p>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={otherArea} onChange={(e) => {
+                  setOtherArea(e.target.checked);
+                  setArea("");
+                  setTier("0-3");
+                }} className="accent-primary" />Other area
+              </label>
+              {otherArea && <label className="block text-sm font-medium">Your neighbourhood
+                <input required value={area} onChange={(e) => setArea(e.target.value)} maxLength={60} className={`${input} mt-1`} placeholder="Neighbourhood name" />
+              </label>}
+              <label className="block text-sm font-medium">Street / plot / building
+                <input required minLength={3} maxLength={150} value={address} onChange={(e) => setAddress(e.target.value)} className={`${input} mt-1`} placeholder="e.g. Plot 12, apartment 3" />
+              </label>
+              <label className="block text-sm font-medium">Nearest stage / landmark / gate colour (optional)
+                <input value={landmark} onChange={(e) => setLandmark(e.target.value)} maxLength={120} className={`${input} mt-1`} placeholder="e.g. Near the boda stage, blue gate" />
+              </label>
+              <p className={`text-xs ${fullAddress.length > DELIVERY_ADDRESS_LIMIT ? "text-destructive" : "text-muted-foreground"}`} aria-live="polite">Address details: {fullAddress.length} / {DELIVERY_ADDRESS_LIMIT}</p>
+              {!otherArea && areaTier(area) && <div className="flex flex-wrap justify-between gap-2 border-t border-border pt-3 text-sm" aria-live="polite">
+                <span>{area} · {DISTANCE_TIERS.find((t) => t.id === tier)?.label}</span>
+                <span className="font-semibold">Delivery: {totals.deliveryFee === 0 ? "FREE" : formatUGX(totals.deliveryFee)}</span>
+              </div>}
+              {otherArea && <><p className="text-sm font-medium">Distance from CostMart</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {DISTANCE_TIERS.map((t) => (
                   <label key={t.id} className={choice(tier === t.id)}>
@@ -148,7 +192,7 @@ function Checkout() {
                     <span className="min-w-0 flex-1"><span className="flex justify-between gap-2 text-sm font-semibold"><span>{t.label}</span><span>{formatUGX(t.fee)}</span></span><span className="text-xs text-muted-foreground">{t.areas}</span></span>
                   </label>
                 ))}
-              </div>
+              </div></>}
             </div>
           )}
         </Step>
@@ -196,10 +240,10 @@ function Checkout() {
             {totals.expressFee > 0 && <Row label="Express rush" value={formatUGX(totals.expressFee)} />}
             <div className="flex justify-between pt-2 text-lg font-extrabold"><span>Total</span><span>{formatUGX(totals.total)}</span></div>
           </div>
-          <button type="submit" disabled={mutation.isPending} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-base font-bold text-primary-foreground hover:bg-primary-deep disabled:opacity-60">
+          <Button type="submit" disabled={mutation.isPending} className="mt-4 h-12 w-full text-base font-bold">
             {mutation.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
             {payment === "cash" ? "Place Order" : `Pay ${formatUGX(totals.total)}`}
-          </button>
+          </Button>
         </div>
       </aside>
     </form>

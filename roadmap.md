@@ -1,5 +1,10 @@
 # CostMart shopping completion
 
+## Checkout and WhatsApp request
+- [x] Add a searchable neighbourhood picker using existing delivery tiers, with address and optional landmark.
+- [x] Add manual WhatsApp receipt sharing with complete order details, without changing payments or order storage.
+- [x] Test delivery pricing, receipt messages and checkout on desktop and phone; commit changes (20 tests passed; real checkout receipt verified; temporary order removed and stock restored).
+
 ## Home-page carousel request
 - [x] Replace the oversized hero and side promotions with four swipeable, factual department slides.
 - [x] Add accessible slide controls, paused rotation, reduced-motion support and a compact store-information row.

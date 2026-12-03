@@ -38,3 +38,5 @@ use the editor.
 - Keep product photograph source/licence records beside portable photos in `public/images/products/sources.json`; product types share photos only across pack variants because packaging/model accuracy requires owner-supplied photos.
 - Select bounded related-product candidates from the current and complementary departments, deduplicated by product title so pack variants do not dominate recommendations.
 - Keep home promotions in HomeCarousel using the existing Embla-based carousel and portable image paths; pause rotation on interaction and respect reduced motion for accessible, deployment-portable browsing.
+- Derive checkout neighbourhood fees from existing delivery tiers; combine neighbourhood, street and landmark within the existing address limit, retaining a manual tier fallback for other areas without changing order storage or payments.
+- Share receipts through a user-initiated prefilled WhatsApp link built from saved order values; opening the link does not send a message or prove receipt by staff.

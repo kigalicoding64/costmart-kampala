@@ -1,11 +1,14 @@
-import { CheckCircle2, Circle } from "lucide-react";
+import { CheckCircle2, Circle, MessageCircle } from "lucide-react";
 import { ShopImage } from "@/components/shop/ShopImage";
+import { Button } from "@/components/ui/button";
+import { orderWhatsAppUrl } from "@/lib/order-whatsapp";
 import { PAYMENT_METHODS, STORE, TIME_SLOTS, formatUGX } from "@/lib/store";
 
 type Item = { title: string; unit: string; image_url: string | null; unit_price: number; quantity: number; line_total: number };
 export type OrderView = {
   order_ref: string; customer_name: string; customer_phone: string; created_at: string;
   fulfillment_type: string; delivery_address: string | null; distance_tier: string | null; time_slot: string;
+  delivery_note?: string | null;
   payment_method: string; payment_status: string; status: string;
   subtotal: number; delivery_fee: number; express_fee: number; total: number; order_items: Item[];
 };
@@ -58,6 +61,11 @@ export function OrderReceipt({ order }: { order: OrderView }) {
         {order.express_fee > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Express rush</span><span>{formatUGX(order.express_fee)}</span></div>}
         <div className="flex justify-between text-lg font-extrabold"><span>Total</span><span>{formatUGX(order.total)}</span></div>
       </div>
+      <Button asChild className="mt-5 h-auto min-h-11 w-full whitespace-normal py-3 text-center">
+        <a href={orderWhatsAppUrl(order)} target="_blank" rel="noopener noreferrer">
+          <MessageCircle aria-hidden="true" />Send order to CostMart WhatsApp
+        </a>
+      </Button>
     </div>
   );
 }
